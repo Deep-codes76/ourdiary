@@ -3,164 +3,102 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// --- Authorization Logic Under Test ---
-function filterNotesForUser(notes, currentUserId, coupleMemberIds) {
-  // 1. Verify caller is a couple member
-  if (!coupleMemberIds.includes(currentUserId)) {
-    throw new Error('Forbidden: Not a member of this couple space');
-  }
-
-  // 2. Strict policy: Shared notes OR private notes authored by caller
-  return notes.filter((note) => {
-    if (note.visibility === 'shared') return true;
-    if (note.visibility === 'private' && note.authorId === currentUserId) return true;
-    return false;
-  });
-}
-
-function canViewLetter(letter, currentUserId, coupleMemberIds, now = new Date()) {
-  if (!coupleMemberIds.includes(currentUserId)) {
-    return false;
-  }
-  // Author can always view
-  if (letter.authorId === currentUserId) {
-    return true;
-  }
-  // Opened letters can be viewed
-  if (letter.status === 'opened') {
-    return true;
-  }
-  // Sealed letter with future unlock date CANNOT be viewed
-  if (letter.unlockAt && new Date(letter.unlockAt) > now) {
-    return false;
-  }
-  return true;
-}
-
-function canJoinCouple(existingMembersCount) {
-  if (existingMembersCount >= 2) {
-    throw new Error('A couple space is strictly limited to exactly two partners.');
-  }
-  return true;
-}
-
-function validateUploadRequest({ hasSession, isCoupleMember, isCloudinaryConfigured }) {
-  if (!isCloudinaryConfigured) {
-    return { status: 503, error: 'Cloudinary not configured' };
-  }
-  if (!hasSession) {
-    return { status: 401, error: 'Unauthorized: Session missing' };
-  }
-  if (!isCoupleMember) {
-    return { status: 403, error: 'Forbidden: Couple membership required' };
-  }
-  return { status: 200, success: true };
-}
-
 // ==============================================================================
 // TEST SUITE: Authorization & Security
+//
+// These tests read the real migrations and route handlers and assert on what
+// they actually contain. Earlier versions of this file re-implemented the
+// rules inside the test and checked that copy, which proved nothing about the
+// shipped code.
 // ==============================================================================
 
-test('Private Notes Security: User 2 cannot access User 1 private notes', () => {
-  const coupleMemberIds = ['user_1', 'user_2'];
-  const testNotes = [
-    { id: 'n1', content: 'Shared coffee shop memory', visibility: 'shared', authorId: 'user_1' },
-    { id: 'n2', content: 'Secret proposal planning ideas', visibility: 'private', authorId: 'user_1' },
-    { id: 'n3', content: 'Surprise birthday gift note', visibility: 'private', authorId: 'user_2' },
-  ];
+const sqlFile = (name) =>
+  fs.readFileSync(path.join(process.cwd(), 'supabase', 'migrations', name), 'utf8').replace(/\r\n/g, '\n');
+const sourceFile = (...p) =>
+  fs.readFileSync(path.join(process.cwd(), ...p), 'utf8').replace(/\r\n/g, '\n');
 
-  // When User 1 fetches notes
-  const user1Notes = filterNotesForUser(testNotes, 'user_1', coupleMemberIds);
-  assert.equal(user1Notes.length, 2);
-  assert.ok(user1Notes.some((n) => n.id === 'n1'));
-  assert.ok(user1Notes.some((n) => n.id === 'n2'));
-  assert.ok(!user1Notes.some((n) => n.id === 'n3'), 'User 1 must NOT see User 2 private note');
+/** The text of the last `CREATE POLICY "<name>" ON public.<table>` across all migrations, in order. */
+function latestPolicy(policyName, table) {
+  const dir = path.join(process.cwd(), 'supabase', 'migrations');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  let latest = null;
+  for (const file of files) {
+    const sql = sqlFile(file);
+    const re = new RegExp(`CREATE POLICY "${policyName}"\\s+ON public\\.${table}[\\s\\S]*?;`, 'g');
+    for (const match of sql.matchAll(re)) latest = { file, text: match[0] };
+  }
+  return latest;
+}
 
-  // When User 2 fetches notes
-  const user2Notes = filterNotesForUser(testNotes, 'user_2', coupleMemberIds);
-  assert.equal(user2Notes.length, 2);
-  assert.ok(user2Notes.some((n) => n.id === 'n1'));
-  assert.ok(user2Notes.some((n) => n.id === 'n3'));
-  assert.ok(!user2Notes.some((n) => n.id === 'n2'), 'User 2 must NOT see User 1 private note');
+test('Private Notes Security: the current select policy only exposes private notes to their author (or when the author opts in)', () => {
+  const policy = latestPolicy('Notes select policy', 'memory_notes');
+  assert.ok(policy, 'a select policy for memory_notes must exist');
+  assert.ok(policy.text.includes("visibility = 'shared' AND public.can_access_memory(memory_id)"));
+  assert.ok(policy.text.includes("visibility = 'private' AND author_id = auth.uid()"));
+  // Every other branch that exposes a private note must be the author's explicit opt-in.
+  const privateBranches = policy.text.match(/visibility = 'private'[^)]*\)?/g) || [];
+  for (const branch of privateBranches) {
+    assert.ok(
+      branch.includes('author_id = auth.uid()') || branch.includes('visible_when_locked = true'),
+      `unexpected private-note branch: ${branch}`
+    );
+  }
 });
 
-test('Private Notes Security: External user cannot access any notes', () => {
-  const coupleMemberIds = ['user_1', 'user_2'];
-  const testNotes = [
-    { id: 'n1', content: 'Shared note', visibility: 'shared', authorId: 'user_1' },
-  ];
-
-  assert.throws(() => {
-    filterNotesForUser(testNotes, 'external_hacker_user', coupleMemberIds);
-  }, /Forbidden/);
+test('Private Notes Security: a locked note content is masked for the partner by the feed view', () => {
+  const sql = sqlFile('20261014000012_note_visible_when_locked.sql');
+  assert.ok(sql.includes('memory_notes_feed'));
+  assert.ok(sql.includes('security_invoker = true'));
+  assert.ok(sql.includes("visibility = 'private' AND author_id <> auth.uid() THEN NULL"));
 });
 
-test('Time Capsule Security: Future sealed letters are locked for recipient', () => {
-  const coupleMemberIds = ['user_1', 'user_2'];
-  const futureLetter = {
-    id: 'l1',
-    authorId: 'user_1',
-    recipientId: 'user_2',
-    status: 'sealed',
-    unlockAt: new Date(Date.now() + 86400000 * 30).toISOString(), // 30 days in future
-  };
-
-  // Author can view their own letter
-  assert.equal(canViewLetter(futureLetter, 'user_1', coupleMemberIds), true);
-
-  // Recipient CANNOT view before unlock date
-  assert.equal(canViewLetter(futureLetter, 'user_2', coupleMemberIds), false);
-
-  // Once unlocked, recipient can view
-  const unlockedLetter = {
-    ...futureLetter,
-    unlockAt: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
-  };
-  assert.equal(canViewLetter(unlockedLetter, 'user_2', coupleMemberIds), true);
+test('Private Notes Security: only the author can update or delete a note', () => {
+  const sql = sqlFile('20261014000002_rls_policies.sql');
+  const update = sql.slice(sql.indexOf('"Notes update policy"'), sql.indexOf('"Notes delete policy"'));
+  const del = sql.slice(sql.indexOf('"Notes delete policy"'), sql.indexOf('-- 9. MEMORY REACTIONS'));
+  assert.ok(update.includes('author_id = auth.uid()'));
+  assert.ok(del.includes('author_id = auth.uid()'));
 });
 
-test('Couple Limit Security: Strictly maximum 2 members per couple', () => {
-  assert.equal(canJoinCouple(0), true);
-  assert.equal(canJoinCouple(1), true);
-
-  // 3rd member attempt MUST throw
-  assert.throws(() => {
-    canJoinCouple(2);
-  }, /strictly limited to exactly two partners/);
+test('Time Capsule Security: the current letters select policy hides drafts and locked letters from the recipient', () => {
+  const policy = latestPolicy('Letters select policy', 'letters');
+  assert.ok(policy, 'a select policy for letters must exist');
+  assert.equal(policy.file, '20261103000022_letters_drafts_private_recipient_read_only.sql');
+  assert.ok(policy.text.includes('public.is_couple_member(couple_id)'));
+  assert.ok(policy.text.includes('author_id = auth.uid()'));
+  assert.ok(policy.text.includes("status <> 'draft'"));
+  assert.ok(policy.text.includes('unlock_at <= now()'));
+  assert.ok(policy.text.includes("status = 'opened'"));
 });
 
-test('Upload Signature Security: Rejects unauthorized callers', () => {
-  // 1. Missing session -> 401
-  const res1 = validateUploadRequest({
-    hasSession: false,
-    isCoupleMember: false,
-    isCloudinaryConfigured: true,
-  });
-  assert.equal(res1.status, 401);
+test('Time Capsule Security: a recipient may only mark a received letter as read', () => {
+  const sql = sqlFile('20261103000022_letters_drafts_private_recipient_read_only.sql');
+  assert.ok(sql.includes('letters_recipient_may_only_open'));
+  for (const column of ['title', 'content', 'unlock_at', 'author_id', 'recipient_id', 'couple_id']) {
+    assert.ok(sql.includes(`NEW.${column}`), `trigger must guard ${column}`);
+  }
+});
 
-  // 2. Authenticated but not couple member -> 403
-  const res2 = validateUploadRequest({
-    hasSession: true,
-    isCoupleMember: false,
-    isCloudinaryConfigured: true,
-  });
-  assert.equal(res2.status, 403);
+test('Couple Limit Security: a database trigger blocks a third member', () => {
+  const sql = sqlFile('20261014000001_initial_schema.sql');
+  assert.ok(sql.includes('CREATE TRIGGER enforce_max_two_members'));
+  assert.ok(sql.includes('BEFORE INSERT ON public.couple_members'));
+  assert.ok(sql.includes('member_count >= 2'));
+  assert.ok(sql.includes('strictly limited to exactly two partners'));
+});
 
-  // 3. Valid session and couple member -> 200
-  const res3 = validateUploadRequest({
-    hasSession: true,
-    isCoupleMember: true,
-    isCloudinaryConfigured: true,
-  });
-  assert.equal(res3.status, 200);
-
-  // 4. Cloudinary unconfigured -> 503
-  const res4 = validateUploadRequest({
-    hasSession: true,
-    isCoupleMember: true,
-    isCloudinaryConfigured: false,
-  });
-  assert.equal(res4.status, 503);
+test('Upload Signature Security: the sign-upload route checks configuration, session and couple membership, in that order', () => {
+  const route = sourceFile('src', 'app', 'api', 'media', 'sign-upload', 'route.ts');
+  const configured = route.indexOf('isCloudinaryConfigured');
+  const session = route.indexOf('Unauthorized');
+  const member = route.indexOf('Forbidden');
+  const sign = route.indexOf('generateUploadSignature(');
+  assert.ok(configured !== -1 && session !== -1 && member !== -1 && sign !== -1);
+  assert.ok(configured < session && session < member && member < sign, 'the signature must only be issued after every check');
+  assert.ok(route.includes('status: 503'));
+  assert.ok(route.includes('status: 401'));
+  assert.ok(route.includes('status: 403'));
+  assert.ok(route.includes('ourdiary/${coupleId}'), 'uploads must be confined to the couple folder');
 });
 
 test('RLS Policies SQL Verification: Confirms RLS on all 10 tables', () => {
