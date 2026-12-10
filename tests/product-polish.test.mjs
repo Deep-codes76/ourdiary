@@ -8,7 +8,11 @@ const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 
 /** The text between JSX tags and inside string literals, roughly what a person reads. */
 function visibleText(src) {
-  const withoutComments = src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '');
+  const withoutComments = src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    // A console message is for whoever runs the app, not the person signing in.
+    .replace(/console\.\w+\(\s*'[^']*'\s*\);/g, '');
   const between = [...withoutComments.matchAll(/>([^<>{}]+)</g)].map((m) => m[1]);
   const literals = [...withoutComments.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)].map((m) => m[1] ?? m[2]);
   return [...between, ...literals].join('\n');
@@ -71,6 +75,20 @@ test('the login page opens on the demo buttons, with no demo box above them', ()
   assert.ok(login.includes('Just looking? Try demo space, no account needed'));
   // The divider words sit on one line between two rules.
   assert.ok(login.includes('whitespace-nowrap text-[11px] text-slate-500 font-semibold">\n              Sign in with email for your own space'));
+});
+
+test('email and password never open the demo; only the Alex and Maya buttons do', () => {
+  const login = read('src', 'app', 'login', 'page.tsx');
+  assert.ok(!login.includes('Enter Demo Space'));
+  // With no database connected, the form says so and stays on the page.
+  const start = login.indexOf('if (!isSupabaseLive) {');
+  const noDatabase = login.slice(start, login.indexOf('try {', start));
+  assert.ok(noDatabase.includes('setErrorMsg(NOT_CONNECTED)'));
+  assert.ok(!noDatabase.includes('router.push'));
+  // The demo profiles are switched to in one place: the Alex and Maya buttons.
+  assert.equal(login.split('switchProfile(').length - 1, 1);
+  const demoButtons = login.indexOf('const handleDemoSignIn');
+  assert.ok(demoButtons > 0 && login.indexOf('switchProfile(') > demoButtons);
 });
 
 test('the date wheel is called “Let’s plan the date” everywhere', () => {
