@@ -54,14 +54,23 @@ test('real accounts no longer see demo-only text or buttons', () => {
   assert.ok(sidebar.lastIndexOf('{!isLiveUser && (', tip) > 0, 'tip is wrapped in a demo-only check');
 });
 
-test('the top bar no longer repeats what the page already shows', () => {
+test('the top bar keeps its labels and Add memory, in plain words, with one log-out', () => {
   const navbar = read('src', 'components', 'layout', 'AppNavbar.tsx');
-  assert.ok(!navbar.includes('daysTogether'), 'no days-together label');
-  assert.ok(!navbar.includes('Local demo mode'), 'no demo/cloud label');
-  assert.ok(!navbar.includes('href="/memories/new"'), 'Add a memory lives on the dashboard');
+  assert.ok(navbar.includes('Day ${daysTogether} together'), 'days-together label');
+  assert.ok(navbar.includes("'Local demo mode'"), 'demo / private label');
+  assert.ok(navbar.includes('href="/memories/new"'), 'Add memory');
+  assert.ok(!/Authentication|Database/.test(navbar), 'no technical tooltip');
   // One log-out in the profile menu; the other is in Settings › You.
   assert.equal(navbar.split('onClick={handleLogout}').length - 1, 1);
   assert.ok(!read('src', 'components', 'layout', 'AppSidebar.tsx').includes('logout'));
+});
+
+test('the login page opens on the demo buttons, with no demo box above them', () => {
+  const login = read('src', 'app', 'login', 'page.tsx');
+  assert.ok(!login.includes('Demo mode</span>'));
+  assert.ok(login.includes('Just looking? Try demo space, no account needed'));
+  // The divider words sit on one line between two rules.
+  assert.ok(login.includes('whitespace-nowrap text-[11px] text-slate-500 font-semibold">\n              Sign in with email for your own space'));
 });
 
 test('the date wheel is called “Let’s plan the date” everywhere', () => {

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Heart, Sparkles, Lock, Mail, ArrowRight, ShieldCheck, UserCheck, AlertCircle, CheckCircle2, User } from 'lucide-react';
+import { Heart, Lock, Mail, ArrowRight, ShieldCheck, UserCheck, AlertCircle, CheckCircle2, User } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fetchMyCouple } from '@/lib/supabase/couple';
 import { friendlyAuthError } from '@/lib/friendlyError';
@@ -149,18 +149,8 @@ export default function LoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-white py-8 px-6 shadow-xl rounded-3xl border border-line sm:px-10 space-y-6">
-          {/* Status Banner */}
-          {!isSupabaseLive ? (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/60 text-amber-800 text-xs flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold block">Demo mode</span>
-                <span>
-                  Accounts aren&apos;t switched on for this site yet. You can try everything with the two sample profiles below.
-                </span>
-              </div>
-            </div>
-          ) : (
+          {/* Status banner: only where real accounts are switched on. */}
+          {isSupabaseLive && (
             <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
               <span>Private and secure. Only the two of you can see your diary.</span>
@@ -189,7 +179,7 @@ export default function LoginPage() {
           {/* Quick Demo Access Buttons */}
           <div className="space-y-2">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">
-              Just looking? Try it, no account needed
+              Just looking? Try demo space, no account needed
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -211,11 +201,15 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-slate-200 w-full"></div>
-            <span className="bg-white px-3 text-[11px] text-slate-400 font-semibold uppercase">
-              Or sign in with your email
+          {/* A line either side of the words, on one line. The words used to
+              sit on a white patch squeezed against a full-width rule, so they
+              wrapped onto two lines inside a box. */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 border-t border-slate-200"></div>
+            <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-500 font-semibold">
+              Sign in with email for your own space
             </span>
+            <div className="flex-1 border-t border-slate-200"></div>
           </div>
 
           {/* Sign In vs Sign Up Mode Tabs */}

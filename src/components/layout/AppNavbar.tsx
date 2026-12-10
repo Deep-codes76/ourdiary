@@ -6,8 +6,12 @@ import { useDiary } from '@/store/DiaryContext';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { PartnerPresenceChip } from '@/components/widgets/PartnerPresence';
 import { NotificationBell } from '@/components/widgets/NotificationBell';
+import { calculateDaysTogether } from '@/lib/date-utils';
 import {
   Heart,
+  PlusCircle,
+  Sparkles,
+  Lock,
   Users,
   ChevronDown,
   UserCheck,
@@ -16,8 +20,10 @@ import {
 } from 'lucide-react';
 
 export function AppNavbar() {
-  const { data, activeProfile, partnerProfile, switchProfile, canSwitchProfile, logout, isLiveUser } = useDiary();
+  const { data, activeProfile, partnerProfile, switchProfile, canSwitchProfile, logout, isLiveUser, isHydrated } = useDiary();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  const daysTogether = calculateDaysTogether(data.couple.startDate);
 
   const handleLogout = async () => {
     setShowProfileMenu(false);
@@ -53,6 +59,30 @@ export function AppNavbar() {
               </p>
             </div>
           </Link>
+
+          {/* Days Together Pill */}
+          <Link
+            href="/our-stats"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-100 text-purple-800 text-xs font-semibold hover:bg-purple-100 transition-colors"
+          >
+            <Heart className="w-3.5 h-3.5 text-primary fill-primary" />
+            <span>{isHydrated ? `Day ${daysTogether} together` : "Together"}</span>
+          </Link>
+
+          {/* Mode Pill: demo or a real private space. Opens Settings › You,
+              which explains the difference. */}
+          <Link
+            href="/settings"
+            className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+              isLiveUser
+                ? 'bg-surface border border-line text-ink-muted hover:text-ink'
+                : 'bg-amber-50 border border-amber-200/80 text-amber-800 hover:bg-amber-100/80'
+            }`}
+            title={isLiveUser ? 'Your private space' : 'You are trying the demo'}
+          >
+            {isLiveUser ? <Lock className="w-3 h-3 text-primary" /> : <Sparkles className="w-3 h-3 text-amber-500" />}
+            <span>{isLiveUser ? 'Private cloud space' : 'Local demo mode'}</span>
+          </Link>
         </div>
 
         {/* Right Actions & Profile Switcher */}
@@ -62,6 +92,15 @@ export function AppNavbar() {
 
           {/* What you missed while you weren't. */}
           <NotificationBell />
+
+          {/* Add Memory Button */}
+          <Link
+            href="/memories/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2 font-semibold text-xs sm:text-sm transition-colors active:scale-95 bg-primary hover:bg-primary-hover text-on-primary shadow-cta rounded-full"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span className="hidden sm:inline">Add memory</span>
+          </Link>
 
           {/* Simulated Profile Switcher */}
           <div className="relative">
