@@ -74,6 +74,9 @@ const SYNCED_SHARED_PREFIXES = [
   // The little world's two figures and the pet. Shared, because both partners
   // must see the same two people on the bench.
   'world:',
+  // Period tracking on the calendar. Shared on purpose: both partners see it,
+  // and either can log it.
+  'cycle:',
 ];
 const SYNCED_OWNED_PREFIX = 'quiz:';
 

@@ -19,7 +19,6 @@ import {
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import { newId, useNow } from '@/hooks/useNow';
@@ -168,7 +167,7 @@ export default function CountdownsPage() {
   const removeCustom = (id: string) => setCustom((prev) => prev.filter((c) => c.id !== id));
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -350,6 +349,6 @@ export default function CountdownsPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

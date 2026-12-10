@@ -84,3 +84,29 @@ test('the migration check only looks, never changes anything', () => {
   assert.ok(sql.includes('FEATURE_STATE_KEY_UIDX'));
   assert.ok(sql.includes('LETTERS_RECIPIENT_MAY_ONLY_OPEN'));
 });
+
+// ---------------------------------------------------------------------------
+// The dashboard said "38 days together" four times on one screen. It now says
+// it once, in the header, and the page reads top to bottom as: days together,
+// the little world, today's question beside your song and milestones, then
+// everything else.
+// ---------------------------------------------------------------------------
+
+test('the dashboard says days together once, and keeps its new order', () => {
+  const dash = read('src', 'app', 'dashboard', 'page.tsx');
+  assert.equal(dash.split('Day {daysTogether} together').length - 1, 1, 'the header says it');
+  assert.ok(!dash.includes('Days together'), 'no second tile');
+  assert.ok(!dash.includes('DistanceCounter'), 'no "N days together" distance line under the world');
+  assert.ok(!dash.includes('At a glance'));
+  const at = (needle) => {
+    const i = dash.indexOf(needle);
+    assert.ok(i >= 0, `${needle} is on the dashboard`);
+    return i;
+  };
+  const order = ['Day {daysTogether} together', '<LivingWorld />', '<DailyQuestionCard />', '<CassettePlayerWidget />', 'Milestones</h3>', 'today-heading', 'Moments worth keeping', 'Coming up'];
+  const positions = order.map(at);
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'sections are in the agreed order');
+  // The invite code moved to Settings.
+  assert.ok(!dash.includes('inviteCode'));
+});
+

@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, HeartHandshake, HelpCircle, Lock, MessageCircleHeart, RotateCcw, Sparkles, Users } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import {
@@ -457,7 +456,7 @@ export default function QuizzesPage() {
   const [tab, setTab] = useLocalState<QuizId>(`quiz-tab:${data.couple.id}`, 'you-or-me');
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-8 animate-in fade-in duration-300 max-w-3xl mx-auto">
         <header className="rounded-[1.5rem] bg-hero px-6 py-8 sm:px-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-purple-800">Couple quizzes</p>
@@ -500,6 +499,6 @@ export default function QuizzesPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

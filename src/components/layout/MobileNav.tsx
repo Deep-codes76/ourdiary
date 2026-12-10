@@ -3,36 +3,16 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  LayoutDashboard,
-  Compass,
-  BookHeart,
-  CalendarDays,
-  Menu,
-  Image as GalleryIcon,
-  MailCheck,
-  CheckSquare,
-  BarChart3,
-  SlidersHorizontal,
-  X,
-  Sparkles,
-  Dices,
-  Ticket,
-  LogOut,
-  HeartHandshake,
-  Gamepad2,
-  Mountain,
-  ChevronDown,
-} from 'lucide-react';
+import { BookHeart, Menu, X, Sparkles, MessagesSquare, Gamepad2, ChevronDown } from 'lucide-react';
 import { useDiary } from '@/store/DiaryContext';
-import { exploreItems } from './exploreNav';
-import { groupDrawerItems, groupForPath } from '@/lib/features/nav-groups';
+import { NAV_LINKS, TODAY_LINK } from './navLinks';
+import { groupDrawerItems, groupForPath, isUnder, linkForPath } from '@/lib/features/nav-groups';
 
-// Today · Us · Memories · Play · More, as the little world's brief asks.
-// Journey and Calendar moved into More rather than disappearing.
+// Today · Chat · Memories · Play · More. Us moved into Settings, and Chat,
+// which couples open every day, took its place.
 const mainMobileItems = [
-  { name: 'Today', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Us', href: '/us', icon: HeartHandshake },
+  TODAY_LINK,
+  { name: 'Chat', href: '/chat', icon: MessagesSquare },
   { name: 'Memories', href: '/memories', icon: BookHeart },
   { name: 'Play', href: '/games', icon: Gamepad2 },
 ];
@@ -48,23 +28,12 @@ export function MobileNav() {
     setOpenGroup(groupForPath(pathname));
     setDrawerOpen(true);
   };
-  const { isLiveUser, logout } = useDiary();
+  const { isLiveUser } = useDiary();
 
-  const moreItems = [
-    { name: 'Our World', href: '/world', icon: Mountain },
-    { name: 'Train Journey', href: '/journey', icon: Compass },
-    { name: 'Calendar', href: '/calendar', icon: CalendarDays },
-    { name: 'Daily Spark', href: '/daily-spark', icon: Sparkles },
-    { name: 'Date Wheel', href: '/spin-wheel', icon: Dices },
-    { name: 'Love Coupons', href: '/coupons', icon: Ticket },
-    { name: 'Photo Gallery', href: '/gallery', icon: GalleryIcon },
-    { name: 'Time Letters', href: '/letters', icon: MailCheck },
-    { name: 'Bucket List', href: '/bucket-list', icon: CheckSquare },
-    { name: 'Love Stats', href: '/our-stats', icon: BarChart3 },
-    ...exploreItems,
-    { name: 'Settings', href: '/settings', icon: SlidersHorizontal },
-  ];
-  const groups = groupDrawerItems(moreItems);
+  // The same sections, in the same order, with the same names, as the
+  // desktop sidebar.
+  const groups = groupDrawerItems(NAV_LINKS);
+  const currentLink = linkForPath(pathname);
 
   return (
     <>
@@ -86,14 +55,14 @@ export function MobileNav() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            {/* Seven folding sections instead of one wall of thirty tiles.
+            {/* Six folding sections instead of one wall of thirty tiles.
                 Only the section you tap unfolds; the one holding the page
                 you are on opens by itself. */}
             <div className="space-y-2">
               {groups.map((group) => {
                 const isOpen = openGroup === group.title;
                 const panelId = `drawer-group-${group.title.replace(/[^a-z]+/gi, '-').toLowerCase()}`;
-                const holdsCurrent = group.items.some((item) => pathname.startsWith(item.href));
+                const holdsCurrent = group.items.some((item) => isUnder(currentLink, item.href));
                 return (
                   <section key={group.title} className="rounded-2xl border border-line overflow-hidden">
                     <button
@@ -120,7 +89,7 @@ export function MobileNav() {
                       <div id={panelId} className="grid grid-cols-2 gap-2 p-3 pt-1">
                         {group.items.map((item) => {
                           const Icon = item.icon;
-                          const isActive = pathname.startsWith(item.href);
+                          const isActive = isUnder(currentLink, item.href);
                           return (
                             <Link
                               key={item.href}
@@ -145,20 +114,8 @@ export function MobileNav() {
               })}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-line space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  logout(true);
-                }}
-                className="w-full flex items-center justify-center gap-2 p-3 rounded-full bg-surface hover:bg-slate-50 border border-line text-ink-muted hover:text-ink font-semibold text-sm transition-colors cursor-pointer active:scale-95"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Log out</span>
-              </button>
-
-              {!isLiveUser && (
+            {!isLiveUser && (
+              <div className="mt-5 pt-4 border-t border-line space-y-2">
                 <Link
                   href="/login"
                   onClick={() => setDrawerOpen(false)}
@@ -167,8 +124,8 @@ export function MobileNav() {
                   <Sparkles className="w-4 h-4" />
                   <span>Sign in or create your space</span>
                 </Link>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -177,7 +134,7 @@ export function MobileNav() {
       <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-lg border-t border-line lg:hidden px-2 py-2 flex items-center justify-around">
         {mainMobileItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive = isUnder(pathname, item.href);
           return (
             <Link
               key={item.href}

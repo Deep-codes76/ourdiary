@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { CalendarHeart, Loader2, MapPin, Plane, Plus, Trash2, Wallet } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useTrips } from '@/hooks/useTrips';
 import { useLocalState } from '@/lib/local-store';
@@ -333,12 +332,12 @@ export default function TripsPage() {
 
   if (todayISO === null) {
     return (
-      <AppShell>
+      <>
         <div className="max-w-5xl mx-auto flex items-center justify-center py-24">
           <Loader2 className="w-6 h-6 text-primary animate-spin" aria-hidden="true" />
           <span className="sr-only">Loading your visits…</span>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -349,7 +348,7 @@ export default function TripsPage() {
   const money = (n: number) => formatMoney(n, currency);
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -576,6 +575,6 @@ export default function TripsPage() {
           </section>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

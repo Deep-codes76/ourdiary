@@ -24,8 +24,9 @@ OurDiary runs in two modes: a zero-setup **demo mode** and a **connected cloud m
 
 - **Diary:** memories with photos, mood, category, location, tags, reactions, voice notes, and shared or private notes.
 - **Calendar, bucket list, countdowns, trips, budget, habits, gifts, date ideas.**
+- **Period tracking** on the calendar: log start and end days, see the predicted next period. Both partners see it, and either can log it.
 - **Letters:** time-capsule letters with an unlock date, drafts, and a wax-seal opening animation.
-- **Toy train journey:** memories as stations along a winding path (2D SVG and 3D Three.js versions).
+- **Toy train journey:** memories as stations along a winding path, as a little world or a 2D map.
 - **Memory globe, photo ring and a little SVG world** with day and night, seasons, weather, two avatars and a pet.
 - **Chat, presence, typing indicator, mood beacons, hugs, heartbeat pings, daily questions, notifications and web push.**
 - **20 games:** Connect 4, Dots and Boxes, Hangman, Word Chain, Tic-Tac-Toe, Memory Match, a Wordle-style game, Truth or Dare, Would You Rather, 36 Questions, Two Truths, Story Tennis, Bingo, Doodle, and several games built from your own memories.
@@ -45,7 +46,7 @@ OurDiary runs in two modes: a zero-setup **demo mode** and a **connected cloud m
 | Media | Cloudinary with server-signed uploads |
 | Validation | Zod |
 | Dates | date-fns |
-| Animation and 3D | Motion, Three.js, React Three Fiber, drei, cobe, optional Spline scene |
+| Animation and 3D | Motion, Three.js, React Three Fiber, drei, cobe |
 | Encryption | Web Crypto API (AES-GCM) |
 | Tests | Node's built-in test runner |
 
@@ -97,7 +98,6 @@ cp .env.example .env.local
 | `CLOUDINARY_API_KEY` | Server only | Signs uploads and deletes files |
 | `CLOUDINARY_API_SECRET` | Server only | Signs uploads and deletes files |
 | `OURDIARY_MASTER_KEY` | Server only | Optional. Enables photo and media encryption |
-| `NEXT_PUBLIC_SPLINE_TRAIN_SCENE` | Browser | Optional custom 3D train scene |
 | `NEXT_PUBLIC_SITE_URL` | Both | Base URL for metadata and redirects |
 | `ANTHROPIC_API_KEY` | Server only | Reserved for a planned AI date planner. Not used by any page yet |
 
@@ -162,7 +162,7 @@ src/lib/features/        Pure feature logic with no framework imports
 src/lib/world/           Rules for the little world
 src/proxy.ts             Refreshes the Supabase session cookie
 supabase/migrations/     22 SQL migrations
-tests/                   57 test files
+tests/                   59 test files
 scripts/                 decrypt-photo.mjs, generate-theme-css.mjs
 ```
 
@@ -176,7 +176,7 @@ npm run lint
 npm run build
 ```
 
-The suite has 57 files and covers game rules, streaks, encryption, sync, themes, 3D layout maths, and the security rules. The security tests read the real migrations and route handlers and assert on their contents. They check the SQL text, so they confirm the rules are present, but they do not run the policies against a live database.
+The suite has 59 files and covers game rules, streaks, encryption, sync, themes, 3D layout maths, and the security rules. The security tests read the real migrations and route handlers and assert on their contents. They check the SQL text, so they confirm the rules are present, but they do not run the policies against a live database.
 
 ---
 

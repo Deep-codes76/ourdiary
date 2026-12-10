@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { BellOff, CheckCheck, Loader2 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { NotificationIcon } from '@/components/widgets/NotificationBell';
 import { useDiary } from '@/store/DiaryContext';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -22,7 +21,7 @@ export default function NotificationsPage() {
   const booting = loading || nowMs === null;
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -126,6 +125,6 @@ export default function NotificationsPage() {
           ))
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

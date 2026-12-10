@@ -154,16 +154,16 @@ export default function LoginPage() {
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/60 text-amber-800 text-xs flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold block">Local Demo Mode Active</span>
+                <span className="font-bold block">Demo mode</span>
                 <span>
-                  Supabase keys are not configured yet in .env.local. You can test all features with the simulated profiles below!
+                  Accounts aren&apos;t switched on for this site yet. You can try everything with the two sample profiles below.
                 </span>
               </div>
             </div>
           ) : (
             <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Connected to live Supabase Auth & Row Level Security</span>
+              <span>Private and secure. Only the two of you can see your diary.</span>
             </div>
           )}
 
@@ -189,7 +189,7 @@ export default function LoginPage() {
           {/* Quick Demo Access Buttons */}
           <div className="space-y-2">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">
-              Quick 1-Click Demo Access (No Account Required)
+              Just looking? Try it, no account needed
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -214,7 +214,7 @@ export default function LoginPage() {
           <div className="relative flex items-center justify-center">
             <div className="border-t border-slate-200 w-full"></div>
             <span className="bg-white px-3 text-[11px] text-slate-400 font-semibold uppercase">
-              Or Use Supabase Cloud Auth
+              Or sign in with your email
             </span>
           </div>
 
@@ -248,7 +248,7 @@ export default function LoginPage() {
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              Create Account (Sign Up)
+              Create account
             </button>
           </div>
 
@@ -265,7 +265,7 @@ export default function LoginPage() {
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Deepanshu"
+                    placeholder="e.g. Sam"
                     className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:ring-2 focus:ring-focus focus:outline-hidden"
                   />
                 </div>
@@ -283,7 +283,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="deepanshuis18@gmail.com"
+                  placeholder="you@example.com"
                   className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:ring-2 focus:ring-focus focus:outline-hidden"
                 />
               </div>
@@ -319,7 +319,7 @@ export default function LoginPage() {
                 : isSignUp
                 ? 'Create My Account 💕'
                 : isSupabaseLive
-                ? 'Sign in to Live Space'
+                ? 'Sign in'
                 : 'Enter Demo Space'}
               <ArrowRight className="w-4 h-4" />
             </button>

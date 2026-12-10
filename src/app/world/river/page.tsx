@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AppShell } from '@/components/layout/AppShell';
 import { LoveRiver } from '@/components/world/places/LoveRiver';
 
 export const metadata: Metadata = {
@@ -9,10 +8,10 @@ export const metadata: Metadata = {
 
 export default function LoveRiverPage() {
   return (
-    <AppShell>
+    <>
       <div className="animate-in fade-in duration-300">
         <LoveRiver />
       </div>
-    </AppShell>
+    </>
   );
 }

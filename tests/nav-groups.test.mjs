@@ -2,17 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DRAWER_GROUPS, UNGROUPED_TITLE, groupDrawerItems, groupForPath } from '../src/lib/features/nav-groups.ts';
+import { DRAWER_GROUPS, UNGROUPED_TITLE, groupDrawerItems, groupForPath, linkForPath } from '../src/lib/features/nav-groups.ts';
 
 const root = process.cwd();
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 
-/** Every destination the phone drawer offers, read from the source. */
+/** Every destination in the menu (Today aside), read from the shared list. */
 function drawerHrefs() {
-  const nav = read('src', 'components', 'layout', 'MobileNav.tsx');
-  const more = nav.slice(nav.indexOf('const moreItems'), nav.indexOf('];', nav.indexOf('const moreItems')));
-  const explore = read('src', 'components', 'layout', 'exploreNav.ts');
-  return [...more.matchAll(/href: '([^']+)'/g), ...explore.matchAll(/href: '([^']+)'/g)].map((m) => m[1]);
+  const links = read('src', 'components', 'layout', 'navLinks.ts');
+  const list = links.slice(links.indexOf('export const NAV_LINKS'));
+  return [...list.matchAll(/href: '([^']+)'/g)].map((m) => m[1]);
 }
 
 test('every drawer destination is in exactly one group, so nothing went missing', () => {
@@ -27,9 +26,48 @@ test('every drawer destination is in exactly one group, so nothing went missing'
   for (const href of grouped) assert.ok(hrefs.includes(href), `group names ${href}, which the drawer does not offer`);
 });
 
-test('the drawer opens on a handful of short sections', () => {
+test('the menu opens on a handful of short sections', () => {
   assert.ok(DRAWER_GROUPS.length <= 8);
-  for (const g of DRAWER_GROUPS) assert.ok(g.hrefs.length >= 2 && g.hrefs.length <= 6, `${g.title} has ${g.hrefs.length}`);
+  // Memories is the largest, at nine: every way of looking back sits there.
+  for (const g of DRAWER_GROUPS) assert.ok(g.hrefs.length >= 2 && g.hrefs.length <= 9, `${g.title} has ${g.hrefs.length}`);
+});
+
+test('desktop and phone build their menus from the one shared list', () => {
+  for (const file of ['AppSidebar.tsx', 'MobileNav.tsx']) {
+    const src = read('src', 'components', 'layout', file);
+    assert.ok(src.includes('groupDrawerItems(NAV_LINKS)'), `${file} groups the shared list`);
+    assert.equal(/href: '\/(?!chat|memories|games)[a-z-]+'/.test(src), false, `${file} names no page of its own`);
+  }
+  assert.ok(!fs.existsSync(path.join(root, 'src', 'components', 'layout', 'exploreNav.ts')));
+});
+
+test('Us and Our World live in Settings, not in the menu', () => {
+  const hrefs = drawerHrefs();
+  assert.ok(!hrefs.includes('/us'));
+  assert.ok(!hrefs.includes('/world'));
+  assert.equal(linkForPath('/us'), '/settings');
+  assert.equal(linkForPath('/world/river'), '/settings');
+  assert.equal(linkForPath('/usual'), '/usual', '"/us" must not swallow a page that only starts the same');
+  const settings = read('src', 'app', 'settings', 'page.tsx');
+  assert.ok(settings.includes('href="/us"'));
+  assert.ok(settings.includes('href="/world"'));
+});
+
+test('the sidebar is drawn once, in the root layout, so it keeps its scroll', () => {
+  // When each page wrapped itself in AppShell, every navigation built a new
+  // sidebar, scrolled back to the top.
+  const layout = read('src', 'app', 'layout.tsx');
+  assert.ok(layout.includes('<AppFrame>{children}</AppFrame>'));
+  const offenders = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name === 'page.tsx' && fs.readFileSync(p, 'utf8').includes('AppShell')) offenders.push(path.relative(root, p));
+    }
+  };
+  walk(path.join(root, 'src', 'app'));
+  assert.deepEqual(offenders, [], 'pages that draw their own shell');
 });
 
 test('a feature added later but never grouped still shows up', () => {
@@ -43,9 +81,10 @@ test('a feature added later but never grouped still shows up', () => {
 
 test('the drawer opens on the section holding the current page', () => {
   assert.equal(groupForPath('/letters'), 'Little gestures');
-  assert.equal(groupForPath('/world/forest'), 'Us & our world');
+  assert.equal(groupForPath('/world/forest'), 'Settings & privacy', 'Our World opens from Settings');
   assert.equal(groupForPath('/settings'), 'Settings & privacy');
-  assert.equal(groupForPath('/dashboard'), null, 'a bottom-bar page opens nothing');
+  assert.equal(groupForPath('/dashboard'), null, 'Today sits above the sections and opens none');
+  assert.equal(groupForPath('/memories/abc'), 'Memories');
   assert.equal(groupForPath('/gallery-extra'), null, '"/gallery" must not match a different page that starts the same');
 });
 

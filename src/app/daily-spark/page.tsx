@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import {
   Lock,
@@ -20,7 +19,7 @@ export default function DailySparkPage() {
   const history = data.dailySparkAnswers || [];
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
         {/* Navigation & Header */}
         <div className="flex items-center gap-2">
@@ -133,6 +132,6 @@ export default function DailySparkPage() {
           )}
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

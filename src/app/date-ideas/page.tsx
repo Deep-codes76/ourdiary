@@ -10,7 +10,6 @@ import {
   type PanInfo,
 } from 'motion/react';
 import { CalendarPlus, Check, Heart, ListPlus, Plus, RotateCcw, Sparkles, X } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import { newId } from '@/hooks/useNow';
@@ -286,7 +285,7 @@ export default function DateIdeasPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Date ideas</p>
@@ -464,6 +463,6 @@ export default function DateIdeasPage() {
           </form>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { MoodHistorySection } from '@/components/widgets/MoodHistorySection';
 import {
@@ -67,7 +66,7 @@ export default function OurStatsPage() {
   const bucketPercent = totalBucket > 0 ? Math.round((completedBucket / totalBucket) * 100) : 0;
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-8 animate-in fade-in duration-300">
         {/* Header Banner */}
         <div className="p-6 sm:p-8 rounded-3xl shadow-md flex items-center justify-between bg-hero">
@@ -260,6 +259,6 @@ export default function OurStatsPage() {
         {/* Mood history for both partners */}
         <MoodHistorySection />
       </div>
-    </AppShell>
+    </>
   );
 }

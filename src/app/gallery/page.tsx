@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { AppShell } from '@/components/layout/AppShell';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { useDiary } from '@/store/DiaryContext';
 import { formatDate } from '@/lib/date-utils';
@@ -113,7 +112,7 @@ export default function GalleryPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Gallery Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-line shadow-xs">
@@ -428,6 +427,6 @@ export default function GalleryPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

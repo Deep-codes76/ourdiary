@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Gift, ImagePlus, Loader2, Trash2, X } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useCoupleMembers } from '@/hooks/useCoupleMembers';
 import { newId } from '@/hooks/useNow';
@@ -207,7 +206,7 @@ export default function GiftsPage() {
   const counterpartName = tab === 'received' ? partnerProfile.name : activeProfile.name;
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Gifts wardrobe</p>
@@ -438,6 +437,6 @@ export default function GiftsPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

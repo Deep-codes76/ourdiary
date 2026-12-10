@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Clock, Gift, Loader2, Lock, MapPin, Navigation, Send, Trash2, Unlock } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import { newId, useNow } from '@/hooks/useNow';
@@ -243,7 +242,7 @@ export default function SurprisesPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Surprise notes</p>
@@ -402,6 +401,6 @@ export default function SurprisesPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
