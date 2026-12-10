@@ -70,6 +70,18 @@ test('the sidebar is drawn once, in the root layout, so it keeps its scroll', ()
   assert.deepEqual(offenders, [], 'pages that draw their own shell');
 });
 
+test('the shared frame matches the server on its first pass in the browser', () => {
+  // The frame sits in a Suspense boundary that React fills in after the diary
+  // has loaded. Going by isHydrated alone, the browser drew the full shell
+  // over the server's placeholder and React threw the page away as a mismatch.
+  const shell = read('src', 'components', 'layout', 'AppShell.tsx');
+  assert.match(shell, /useSyncExternalStore\(noopSubscribe, \(\) => true, \(\) => false\)/);
+  assert.ok(shell.includes('if (!isHydrated || !inBrowser)'));
+  // The dev check for instant navigation cannot see a page behind that
+  // placeholder, so it only checks pages that ask for it.
+  assert.match(read('next.config.ts'), /validationLevel: 'manual-warning'/);
+});
+
 test('a feature added later but never grouped still shows up', () => {
   const items = [{ href: '/gallery' }, { href: '/brand-new-feature' }];
   const out = groupDrawerItems(items);
