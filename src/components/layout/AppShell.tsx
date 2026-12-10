@@ -11,8 +11,18 @@ import { ThemeScene } from '../themes/ThemeScene';
 import { themeById } from '@/lib/themes';
 import { applyMotion, getMotionPreference } from '@/lib/motion';
 
+const noopSubscribe = () => () => {};
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data, isHydrated } = useDiary();
+  // False on the server and while React is matching the server's HTML, true
+  // after that. The shell sits inside a Suspense boundary in the root layout,
+  // and React fills that boundary in after the diary above it has already
+  // loaded. Going by isHydrated alone, the browser would draw the full shell
+  // where the server drew the placeholder, and React would throw the page away
+  // as a mismatch. Waiting for this as well keeps the first browser pass equal
+  // to the server's, then draws the shell straight after.
+  const inBrowser = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
   const theme = themeById(data.couple?.theme);
 
   // Mirror the theme onto <html>.
@@ -48,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // The diary and "today" only exist in the browser: the server render uses seed data and a
   // fixed demo date, so rendering the shell before hydration caused text mismatches on every page.
-  if (!isHydrated) {
+  if (!isHydrated || !inBrowser) {
     return <div className="min-h-screen bg-canvas" aria-busy="true" />;
   }
 
