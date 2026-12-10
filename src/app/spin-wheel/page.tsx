@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import {
   RotateCcw,
@@ -82,7 +81,7 @@ export default function SpinWheelPage() {
       title: `Date: ${winner}`,
       date: toLocalDayKey(tomorrow),
       category: 'Date Night',
-      description: 'Chosen by spinning the Couple Date Wheel! 🎡',
+      description: 'Picked together on Let’s plan the date 🎡',
     });
     showToast('Saved to couple calendar for tomorrow! 📅', 'success');
   };
@@ -94,13 +93,13 @@ export default function SpinWheelPage() {
       category: activeCategory === 'food' ? 'Food' : 'Activities',
       completed: false,
       createdBy: data.activeProfileId,
-      notes: 'Added from the Couple Date Wheel 🎡',
+      notes: 'Added from Let’s plan the date 🎡',
     });
     showToast('Added to couple bucket list! 🪣', 'heart');
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
         {/* Header */}
         <div className="rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-hero">
@@ -109,7 +108,7 @@ export default function SpinWheelPage() {
               🎡
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-slate-900">Spin the Date Wheel</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">Let’s plan the date</h1>
               <p className="text-xs sm:text-sm text-slate-700 font-medium">
                 Can’t decide where to eat or what to do? Let destiny pick your next date!
               </p>
@@ -355,6 +354,6 @@ export default function SpinWheelPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

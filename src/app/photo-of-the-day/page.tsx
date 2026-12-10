@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Camera, Flame, ImagePlus, Loader2, Trash2 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useCoupleMembers } from '@/hooks/useCoupleMembers';
 import { newId, useNow } from '@/hooks/useNow';
@@ -94,7 +93,7 @@ export default function PhotoOfTheDayPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Photo of the day</p>
@@ -248,7 +247,7 @@ export default function PhotoOfTheDayPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
 

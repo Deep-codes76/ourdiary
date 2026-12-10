@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { MemoryCategory, Mood, MemoryPhoto } from '@/types';
@@ -128,7 +127,7 @@ export default function NewMemoryPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-300">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -365,6 +364,6 @@ export default function NewMemoryPage() {
           </form>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

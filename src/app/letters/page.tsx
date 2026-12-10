@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { toLocalDayKey, formatDate, getDaysUntil, isPastOrToday } from '@/lib/date-utils';
 import { Letter } from '@/types';
@@ -100,7 +99,7 @@ export default function LettersPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-line shadow-xs">
@@ -446,6 +445,6 @@ export default function LettersPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import { formatDate } from '@/lib/date-utils';
@@ -180,7 +179,7 @@ export default function GlobePage() {
   const lookingUp = geo.active !== null;
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Header */}
         <div className="relative overflow-hidden rounded-[1.25rem] p-6 sm:p-8 bg-hero shadow-card">
@@ -393,7 +392,7 @@ export default function GlobePage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
 

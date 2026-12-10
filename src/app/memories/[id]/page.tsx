@@ -3,7 +3,6 @@
 import React, { useState, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { useDiary } from '@/store/DiaryContext';
 import { formatDate } from '@/lib/date-utils';
@@ -81,7 +80,7 @@ function MemoryDetailContent() {
 
   if (!memory) {
     return (
-      <AppShell>
+      <>
         <div className="text-center py-20 space-y-4">
           <div className="text-5xl">🕊️</div>
           <h2 className="text-2xl font-bold text-slate-800">Memory not found</h2>
@@ -93,7 +92,7 @@ function MemoryDetailContent() {
             Return to Memories
           </Link>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -157,7 +156,7 @@ function MemoryDetailContent() {
     .slice(0, 3);
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
         {/* Navigation bar */}
         <div className="flex items-center justify-between">
@@ -855,7 +854,7 @@ function MemoryDetailContent() {
         )}
 
       </div>
-    </AppShell>
+    </>
   );
 }
 

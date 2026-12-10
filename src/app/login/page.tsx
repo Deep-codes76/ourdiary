@@ -3,11 +3,15 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Heart, Sparkles, Lock, Mail, ArrowRight, ShieldCheck, UserCheck, AlertCircle, CheckCircle2, User } from 'lucide-react';
+import { Heart, Lock, Mail, ArrowRight, ShieldCheck, UserCheck, AlertCircle, CheckCircle2, User } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { fetchMyCouple } from '@/lib/supabase/couple';
 import { friendlyAuthError } from '@/lib/friendlyError';
 import { useDiary } from '@/store/DiaryContext';
+
+// Shown when someone uses the email form on a copy of the app that has no
+// database connected, so it cannot check their account.
+const NOT_CONNECTED = 'Email sign-in isn’t switched on here yet.';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,12 +34,14 @@ export default function LoginPage() {
     setLoading(true);
 
     if (!isSupabaseLive) {
-      // In demo mode, sign in immediately
-      setTimeout(() => {
-        setLoading(false);
-        showToast('Signed in to OurDiary Demo space! 💕', 'success');
-        router.push('/dashboard');
-      }, 400);
+      // An email and password are a request for your own space, which lives in
+      // the database. Without one connected, say so and stay here. The demo
+      // opens only from the Alex and Maya buttons, never from this form.
+      console.warn(
+        '[OurDiary] Email sign-in is off: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set. Add them to .env.local and restart the dev server.'
+      );
+      setErrorMsg(NOT_CONNECTED);
+      setLoading(false);
       return;
     }
 
@@ -149,21 +155,11 @@ export default function LoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-white py-8 px-6 shadow-xl rounded-3xl border border-line sm:px-10 space-y-6">
-          {/* Status Banner */}
-          {!isSupabaseLive ? (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/60 text-amber-800 text-xs flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold block">Local Demo Mode Active</span>
-                <span>
-                  Supabase keys are not configured yet in .env.local. You can test all features with the simulated profiles below!
-                </span>
-              </div>
-            </div>
-          ) : (
+          {/* Status banner: only where real accounts are switched on. */}
+          {isSupabaseLive && (
             <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Connected to live Supabase Auth & Row Level Security</span>
+              <span>Private and secure. Only the two of you can see your diary.</span>
             </div>
           )}
 
@@ -174,7 +170,9 @@ export default function LoginPage() {
                 <span>{errorMsg}</span>
               </div>
               <p className="text-[11px] text-rose-600/90 leading-relaxed pl-6">
-                If you recently signed up, please check your email inbox to confirm your account first. Or tap &quot;Sign in as Alex / Maya&quot; below for instant demo access.
+                {errorMsg === NOT_CONNECTED
+                  ? 'Your own space will open here once it is. To look around now, tap “Sign in as Alex” or “Sign in as Maya” below.'
+                  : 'If you recently signed up, please check your email inbox to confirm your account first. Or tap “Sign in as Alex” or “Sign in as Maya” below to try the demo.'}
               </p>
             </div>
           )}
@@ -189,7 +187,7 @@ export default function LoginPage() {
           {/* Quick Demo Access Buttons */}
           <div className="space-y-2">
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center">
-              Quick 1-Click Demo Access (No Account Required)
+              Just looking? Try demo space, no account needed
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -211,11 +209,15 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-slate-200 w-full"></div>
-            <span className="bg-white px-3 text-[11px] text-slate-400 font-semibold uppercase">
-              Or Use Supabase Cloud Auth
+          {/* A line either side of the words, on one line. The words used to
+              sit on a white patch squeezed against a full-width rule, so they
+              wrapped onto two lines inside a box. */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 border-t border-slate-200"></div>
+            <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-500 font-semibold">
+              Sign in with email for your own space
             </span>
+            <div className="flex-1 border-t border-slate-200"></div>
           </div>
 
           {/* Sign In vs Sign Up Mode Tabs */}
@@ -248,7 +250,7 @@ export default function LoginPage() {
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              Create Account (Sign Up)
+              Create account
             </button>
           </div>
 
@@ -265,7 +267,7 @@ export default function LoginPage() {
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Deepanshu"
+                    placeholder="e.g. Sam"
                     className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:ring-2 focus:ring-focus focus:outline-hidden"
                   />
                 </div>
@@ -283,7 +285,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="deepanshuis18@gmail.com"
+                  placeholder="you@example.com"
                   className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:ring-2 focus:ring-focus focus:outline-hidden"
                 />
               </div>
@@ -318,9 +320,7 @@ export default function LoginPage() {
                   : 'Signing In...'
                 : isSignUp
                 ? 'Create My Account 💕'
-                : isSupabaseLive
-                ? 'Sign in to Live Space'
-                : 'Enter Demo Space'}
+                : 'Sign in'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

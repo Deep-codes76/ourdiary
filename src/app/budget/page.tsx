@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Plus, Scale, Trash2, Wallet } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useLocalState } from '@/lib/local-store';
 import { newId, useNow } from '@/hooks/useNow';
@@ -106,7 +105,7 @@ export default function BudgetPage() {
   const pctUsed = Math.min(100, summary.percentUsed);
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -359,6 +358,6 @@ export default function BudgetPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

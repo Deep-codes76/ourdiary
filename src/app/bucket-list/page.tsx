@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { formatDate } from '@/lib/date-utils';
 import { BucketCategory, BucketItem } from '@/types';
@@ -126,7 +125,7 @@ export default function BucketListPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Header & Progress Banner */}
         <div className="p-6 sm:p-8 rounded-3xl shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-hero">
@@ -429,6 +428,6 @@ export default function BucketListPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

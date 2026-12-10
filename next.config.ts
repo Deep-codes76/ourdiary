@@ -23,9 +23,17 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   experimental: {
-    // Set by `next upgrade --agent=security` (16.4.0 -> 16.4.2).
+    // Set by `next upgrade --agent=security` (16.4.0 -> 16.4.2). The dev
+    // server and build stop on a version with a known advisory; 16.4.6 has none.
     agentUpgrade: 'security',
     optimizePackageImports: ['lucide-react', 'date-fns'],
+    // The frame in the root layout (AppFrame) holds every page back until the
+    // diary has loaded in the browser, so the server never renders a page's
+    // content. The default dev check would then report each page as "dropped"
+    // and unvalidated. Check only the pages that opt in with `instant`.
+    instantInsights: {
+      validationLevel: 'manual-warning',
+    },
   },
   images: {
     formats: ['image/avif', 'image/webp'],

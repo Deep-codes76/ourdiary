@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Camera, Loader2, Package, PackageCheck, Trash2, X } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useCoupleMembers } from '@/hooks/useCoupleMembers';
 import { useLocalState } from '@/lib/local-store';
@@ -58,12 +57,12 @@ export default function CarePackagesPage() {
 
   if (todayISO === null) {
     return (
-      <AppShell>
+      <>
         <div className="max-w-5xl mx-auto flex items-center justify-center gap-2 py-24 text-ink-muted">
           <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
           <p className="text-sm">Checking the post…</p>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -145,7 +144,7 @@ export default function CarePackagesPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Care packages</p>
@@ -402,6 +401,6 @@ export default function CarePackagesPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
