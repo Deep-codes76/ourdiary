@@ -9,6 +9,10 @@ import { fetchMyCouple } from '@/lib/supabase/couple';
 import { friendlyAuthError } from '@/lib/friendlyError';
 import { useDiary } from '@/store/DiaryContext';
 
+// Shown when someone uses the email form on a copy of the app that has no
+// database connected, so it cannot check their account.
+const NOT_CONNECTED = 'Email sign-in isn’t switched on here yet.';
+
 export default function LoginPage() {
   const router = useRouter();
   const { switchProfile, showToast, setIsLiveUser, loadExistingCoupleSpace } = useDiary();
@@ -30,12 +34,14 @@ export default function LoginPage() {
     setLoading(true);
 
     if (!isSupabaseLive) {
-      // In demo mode, sign in immediately
-      setTimeout(() => {
-        setLoading(false);
-        showToast('Signed in to OurDiary Demo space! 💕', 'success');
-        router.push('/dashboard');
-      }, 400);
+      // An email and password are a request for your own space, which lives in
+      // the database. Without one connected, say so and stay here. The demo
+      // opens only from the Alex and Maya buttons, never from this form.
+      console.warn(
+        '[OurDiary] Email sign-in is off: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set. Add them to .env.local and restart the dev server.'
+      );
+      setErrorMsg(NOT_CONNECTED);
+      setLoading(false);
       return;
     }
 
@@ -164,7 +170,9 @@ export default function LoginPage() {
                 <span>{errorMsg}</span>
               </div>
               <p className="text-[11px] text-rose-600/90 leading-relaxed pl-6">
-                If you recently signed up, please check your email inbox to confirm your account first. Or tap &quot;Sign in as Alex / Maya&quot; below for instant demo access.
+                {errorMsg === NOT_CONNECTED
+                  ? 'Your own space will open here once it is. To look around now, tap “Sign in as Alex” or “Sign in as Maya” below.'
+                  : 'If you recently signed up, please check your email inbox to confirm your account first. Or tap “Sign in as Alex” or “Sign in as Maya” below to try the demo.'}
               </p>
             </div>
           )}
@@ -312,9 +320,7 @@ export default function LoginPage() {
                   : 'Signing In...'
                 : isSignUp
                 ? 'Create My Account 💕'
-                : isSupabaseLive
-                ? 'Sign in'
-                : 'Enter Demo Space'}
+                : 'Sign in'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
