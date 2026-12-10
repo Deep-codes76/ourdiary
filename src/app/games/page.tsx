@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Gamepad2, Lock } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { LiveRoomProvider } from '@/components/providers/LiveRoomProvider';
 import { GameRoomBar } from '@/components/live/GameRoomBar';
 import { useDiary } from '@/store/DiaryContext';
@@ -100,7 +99,7 @@ export default function GamesPage() {
 
   if (open && OpenComponent) {
     return (
-      <AppShell>
+      <>
         <div className="max-w-3xl mx-auto space-y-6">
           <div>
             <button
@@ -133,12 +132,12 @@ export default function GamesPage() {
             <OpenComponent />
           </LiveRoomProvider>
         </div>
-      </AppShell>
+      </>
     );
   }
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-10">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Couple games</p>
@@ -220,6 +219,6 @@ export default function GamesPage() {
           );
         })}
       </div>
-    </AppShell>
+    </>
   );
 }

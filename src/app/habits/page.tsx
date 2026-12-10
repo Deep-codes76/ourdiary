@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Plus, Trash2, Undo2, Zap } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { useCoupleMembers } from '@/hooks/useCoupleMembers';
 import { newId } from '@/hooks/useNow';
@@ -239,7 +238,7 @@ export default function HabitsPage() {
     );
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Bad habits</p>
@@ -376,6 +375,6 @@ export default function HabitsPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { useDiary } from '@/store/DiaryContext';
 import { toLocalDayKey,
@@ -17,7 +16,6 @@ import {
   PlusCircle,
   Compass,
   CalendarDays,
-  Image as GalleryIcon,
   ArrowRight,
   Shuffle,
   Flame,
@@ -28,10 +26,6 @@ import {
   Smile,
   ChevronRight,
   Lock,
-  Key,
-  Copy,
-  RefreshCw,
-  UserMinus,
   Check,
   Dices,
   Ticket,
@@ -45,7 +39,6 @@ import { CassettePlayerWidget } from '@/components/widgets/CassettePlayerWidget'
 import { LivingWorld } from '@/components/world/LivingWorld';
 import { CoupleStreakChip } from '@/components/widgets/CoupleStreakChip';
 import { GoodMorningHandoff } from '@/components/widgets/GoodMorningHandoff';
-import { DistanceCounter } from '@/components/widgets/DistanceCounter';
 import { MoodHistoryRecorder } from '@/components/widgets/MoodHistoryRecorder';
 import { liveHeartbeatStreak } from '@/lib/features/streak';
 
@@ -100,58 +93,14 @@ export default function DashboardPage() {
     data,
     activeProfile,
     partnerProfile,
-    isLiveUser,
     isHydrated,
-    regenerateCoupleCode,
-    removePartner,
-    isCoupleCreator,
-    showToast,
   } = useDiary();
   const [randomMemoryIndex, setRandomMemoryIndex] = useState(0);
-  const [isRegenerating, setIsRegenerating] = useState(false);
-  const [showRegenModal, setShowRegenModal] = useState(false);
-  const [showRemoveModal, setShowRemoveModal] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false);
   const [showHeartbeatModal, setShowHeartbeatModal] = useState(false);
-
-  const handleCopyCode = () => {
-    if (data.couple.inviteCode) {
-      navigator.clipboard.writeText(data.couple.inviteCode);
-      showToast('Couple invite code copied to clipboard! 📋', 'success');
-    }
-  };
-
-  const handleConfirmRegenerate = async () => {
-    setIsRegenerating(true);
-    try {
-      await regenerateCoupleCode();
-      setShowRegenModal(false);
-    } catch (err: any) {
-      // Say what the server actually refused. The old code swallowed this
-      // and claimed success, which is how a code could appear on screen
-      // that the database had never stored.
-      showToast(err?.message || 'Failed to regenerate code', 'warn');
-    } finally {
-      setIsRegenerating(false);
-    }
-  };
-
-  const handleConfirmRemovePartner = async () => {
-    setIsRemoving(true);
-    try {
-      await removePartner(true);
-      setShowRemoveModal(false);
-    } catch (err: any) {
-      showToast(err?.message || 'Could not remove your partner', 'warn');
-    } finally {
-      setIsRemoving(false);
-    }
-  };
 
   const daysTogether = calculateDaysTogether(data.couple.startDate);
   const anniversaryInfo = calculateNextAnniversary(data.couple.anniversaryDate || data.couple.startDate);
   const totalMemories = data.memories.length;
-  const totalPhotos = data.memories.reduce((acc, m) => acc + (m.photos?.length || 0), 0);
   const milestones = getMilestones(data.couple.startDate);
   const nextMilestone = milestones.find((m) => !m.reached);
 
@@ -239,7 +188,7 @@ export default function DashboardPage() {
   const ritualsDone = rituals.filter((r) => r.done).length;
 
   return (
-    <AppShell>
+    <>
       <IncomingHeartbeatAlert />
       <MoodHistoryRecorder />
       <div className="space-y-10 animate-in fade-in duration-300">
@@ -301,10 +250,67 @@ export default function DashboardPage() {
             leads to something real; the diary below stays the content. */}
         <LivingWorld />
 
+        {/* Stay close, with your song and milestones beside it. Today's
+            question comes first: it is the one thing you do together daily. */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className="lg:col-span-2 rounded-[2rem] bg-purple-100/60 p-5 sm:p-8">
+            <SectionHeading eyebrow="Stay close" title="Check in with each other" />
+            <div className="space-y-5">
+              <div id="todays-question" className="scroll-mt-24">
+                <DailyQuestionCard />
+              </div>
+              <div id="mood" className="scroll-mt-24">
+                <MoodBeaconBanner />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <CassettePlayerWidget />
+
+            {/* Relationship Milestones */}
+            <div className="rounded-[1.25rem] bg-surface border border-line p-6 flex flex-col">
+              <div className="flex items-center gap-2 pb-4 border-b border-line mb-4">
+                <Award className="w-4 h-4 text-primary" />
+                <h3 className="font-display text-lg font-semibold text-ink">Milestones</h3>
+              </div>
+
+              <div className="space-y-2.5 flex-1 overflow-y-auto max-h-80 pr-1">
+                {milestones.slice(0, 5).map((m) => (
+                  <div
+                    key={m.days}
+                    className={`p-3 rounded-2xl border ${
+                      m.reached ? 'bg-purple-50 border-purple-100' : 'bg-surface border-line'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-xs text-ink">{m.label}</span>
+                      {m.reached ? (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary text-on-primary">
+                          Celebrated
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-ink-muted">In {m.daysLeft} days</span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-ink-muted mt-1">{formatDate(m.targetDate)}</p>
+                  </div>
+                ))}
+              </div>
+
+              <Link
+                href="/our-stats"
+                className="mt-4 pt-3 border-t border-line text-xs font-semibold text-primary hover:text-primary-hover flex items-center justify-between"
+              >
+                <span>All milestones & stats</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Only appears when one of you is awake into the other's night. */}
         <GoodMorningHandoff />
-
-        <DistanceCounter />
 
         {/* Today — the dominant card */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-labelledby="today-heading">
@@ -379,45 +385,6 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
-
-        {/* Stay close — colour-blocked section */}
-        <section className="rounded-[2rem] bg-purple-100/60 p-5 sm:p-8">
-          <SectionHeading eyebrow="Stay close" title="Check in with each other" />
-          <div className="space-y-5">
-            <div id="mood" className="scroll-mt-24">
-              <MoodBeaconBanner />
-            </div>
-            <div id="todays-question" className="scroll-mt-24">
-              <DailyQuestionCard />
-            </div>
-          </div>
-        </section>
-
-        {/* At a glance */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { label: 'Days together', value: daysTogether, icon: Flame },
-            { label: 'Anniversary in', value: anniversaryInfo.daysLeft, suffix: 'days', icon: Clock },
-            { label: 'Memories', value: totalMemories, icon: Heart },
-            { label: 'Photos kept', value: totalPhotos, icon: GalleryIcon },
-          ].map((s) => {
-            const Icon = s.icon;
-            return (
-              <div key={s.label} className="p-5 rounded-[1.25rem] bg-surface border border-line flex flex-col gap-3">
-                <span className="w-9 h-9 rounded-full bg-purple-50 text-primary flex items-center justify-center">
-                  <Icon className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="font-display text-3xl font-semibold text-ink leading-none">
-                    {s.value}
-                    {s.suffix && <span className="font-sans text-xs font-medium text-ink-muted ml-1">{s.suffix}</span>}
-                  </p>
-                  <p className="text-xs font-medium text-ink-muted mt-1.5">{s.label}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
 
         {/* Remember — colour-blocked section */}
         <section className="rounded-[2rem]  p-5 sm:p-8">
@@ -568,269 +535,90 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Play & plan — colour-blocked section */}
+        {/* Play & plan */}
         <section className="rounded-[2rem]  p-5 sm:p-8">
           <SectionHeading eyebrow="Play & plan" title="Something to look forward to" />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-            <div className="lg:col-span-2 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Link
-                  href="/spin-wheel"
-                  className="p-5 rounded-[1.25rem] bg-surface border border-line hover:border-purple-300 transition-colors group flex items-center gap-4"
-                >
-                  <span className="w-11 h-11 rounded-full bg-purple-50 text-primary flex items-center justify-center flex-shrink-0">
-                    <Dices className="w-5 h-5" />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-sm text-ink">Spin the date wheel</h4>
-                    <p className="text-xs text-ink-muted mt-0.5">Let the wheel choose tonight’s plan</p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                </Link>
-
-                <Link
-                  href="/coupons"
-                  className="p-5 rounded-[1.25rem] bg-surface border border-line hover:border-purple-300 transition-colors group flex items-center gap-4"
-                >
-                  <span className="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0">
-                    <Ticket className="w-5 h-5" />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-sm text-ink">Love coupons</h4>
-                    <p className="text-xs text-ink-muted mt-0.5">
-                      {data.loveCoupons?.filter((c) => !c.redeemed).length || 0} ready to redeem
-                    </p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                </Link>
-              </div>
-
-              {/* Upcoming Calendar Events */}
-              <div className="rounded-[1.25rem] bg-surface border border-line p-6">
-                <div className="flex items-center justify-between pb-4 border-b border-line mb-4">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-primary" />
-                    <h3 className="font-display text-lg font-semibold text-ink">Coming up</h3>
-                  </div>
-                  <Link href="/calendar" className="text-xs font-semibold text-primary hover:text-primary-hover">
-                    Open calendar
-                  </Link>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Link
+                href="/spin-wheel"
+                className="p-5 rounded-[1.25rem] bg-surface border border-line hover:border-purple-300 transition-colors group flex items-center gap-4"
+              >
+                <span className="w-11 h-11 rounded-full bg-purple-50 text-primary flex items-center justify-center flex-shrink-0">
+                  <Dices className="w-5 h-5" />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-sm text-ink">Let’s plan the date</h4>
+                  <p className="text-xs text-ink-muted mt-0.5">Let the wheel choose tonight’s plan</p>
                 </div>
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+              </Link>
 
-                <div className="space-y-3">
-                  {upcomingEvents.length > 0 ? (
-                    upcomingEvents.map((evt) => (
-                      <div
-                        key={evt.id}
-                        className="p-3.5 rounded-2xl bg-slate-50 border border-line flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 uppercase tracking-wider">
-                              {evt.category}
-                            </span>
-                            <span className="text-xs font-medium text-ink-muted">{formatDate(evt.date)}</span>
-                          </div>
-                          <h4 className="font-semibold text-sm text-ink mt-1">{evt.title}</h4>
-                          {evt.description && (
-                            <p className="text-xs text-slate-600 mt-0.5 line-clamp-1">{evt.description}</p>
-                          )}
-                        </div>
-                        {evt.time && (
-                          <span className="text-xs font-semibold text-ink-muted px-2.5 py-1 rounded-full bg-surface border border-line flex-shrink-0">
-                            {evt.time}
-                          </span>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-center py-6 text-ink-muted text-sm">
-                      Nothing planned yet. Pick a date together.
-                    </p>
-                  )}
+              <Link
+                href="/coupons"
+                className="p-5 rounded-[1.25rem] bg-surface border border-line hover:border-purple-300 transition-colors group flex items-center gap-4"
+              >
+                <span className="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0">
+                  <Ticket className="w-5 h-5" />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-sm text-ink">Love coupons</h4>
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    {data.loveCoupons?.filter((c) => !c.redeemed).length || 0} ready to redeem
+                  </p>
                 </div>
-              </div>
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+              </Link>
             </div>
 
-            <div className="space-y-5">
-              <CassettePlayerWidget />
-
-              {/* Relationship Milestones */}
-              <div className="rounded-[1.25rem] bg-surface border border-line p-6 flex flex-col">
-                <div className="flex items-center gap-2 pb-4 border-b border-line mb-4">
-                  <Award className="w-4 h-4 text-primary" />
-                  <h3 className="font-display text-lg font-semibold text-ink">Milestones</h3>
+            {/* Upcoming Calendar Events */}
+            <div className="rounded-[1.25rem] bg-surface border border-line p-6">
+              <div className="flex items-center justify-between pb-4 border-b border-line mb-4">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="w-4 h-4 text-primary" />
+                  <h3 className="font-display text-lg font-semibold text-ink">Coming up</h3>
                 </div>
+                <Link href="/calendar" className="text-xs font-semibold text-primary hover:text-primary-hover">
+                  Open calendar
+                </Link>
+              </div>
 
-                <div className="space-y-2.5 flex-1 overflow-y-auto max-h-80 pr-1">
-                  {milestones.slice(0, 5).map((m) => (
+              <div className="space-y-3">
+                {upcomingEvents.length > 0 ? (
+                  upcomingEvents.map((evt) => (
                     <div
-                      key={m.days}
-                      className={`p-3 rounded-2xl border ${
-                        m.reached ? 'bg-purple-50 border-purple-100' : 'bg-surface border-line'
-                      }`}
+                      key={evt.id}
+                      className="p-3.5 rounded-2xl bg-slate-50 border border-line flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-xs text-ink">{m.label}</span>
-                        {m.reached ? (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary text-on-primary">
-                            Celebrated
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 uppercase tracking-wider">
+                            {evt.category}
                           </span>
-                        ) : (
-                          <span className="text-[10px] font-semibold text-ink-muted">In {m.daysLeft} days</span>
+                          <span className="text-xs font-medium text-ink-muted">{formatDate(evt.date)}</span>
+                        </div>
+                        <h4 className="font-semibold text-sm text-ink mt-1">{evt.title}</h4>
+                        {evt.description && (
+                          <p className="text-xs text-slate-600 mt-0.5 line-clamp-1">{evt.description}</p>
                         )}
                       </div>
-                      <p className="text-[11px] text-ink-muted mt-1">{formatDate(m.targetDate)}</p>
+                      {evt.time && (
+                        <span className="text-xs font-semibold text-ink-muted px-2.5 py-1 rounded-full bg-surface border border-line flex-shrink-0">
+                          {evt.time}
+                        </span>
+                      )}
                     </div>
-                  ))}
-                </div>
-
-                <Link
-                  href="/our-stats"
-                  className="mt-4 pt-3 border-t border-line text-xs font-semibold text-primary hover:text-primary-hover flex items-center justify-between"
-                >
-                  <span>All milestones & stats</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
+                  ))
+                ) : (
+                  <p className="text-center py-6 text-ink-muted text-sm">
+                    Nothing planned yet. Pick a date together.
+                  </p>
+                )}
               </div>
             </div>
           </div>
         </section>
-
-        {/* Your space — invite code (live couples only) */}
-        {isLiveUser && (
-          <section className="p-5 sm:p-6 rounded-[1.5rem] bg-surface border border-line flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-purple-50 text-primary flex items-center justify-center flex-shrink-0">
-                <Key className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-ink">Your couple invite code</span>
-                  <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-semibold">
-                    Active
-                  </span>
-                </div>
-                <p className="text-xs text-ink-muted mt-0.5 max-w-xl">
-                  Share it with your partner to join. If it was exposed, regenerate it to retire the old code for good.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <div className="flex items-center bg-slate-50 pl-4 pr-1.5 py-1.5 rounded-full border border-line flex-1 md:flex-none justify-between md:justify-start">
-                <span className="font-mono font-semibold text-primary text-sm tracking-widest mr-3">
-                  {data.couple.inviteCode || 'N/A'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  title="Copy invite code"
-                  aria-label="Copy invite code"
-                  className="p-1.5 hover:bg-purple-100 rounded-full text-ink-muted hover:text-ink transition-colors"
-                >
-                  <Copy className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Owner-only. The database enforces this too — a partner
-                  calling the RPC directly is refused — so hiding it here is
-                  about not offering an action that would fail. */}
-              {isCoupleCreator && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowRegenModal(true)}
-                    className="px-4 py-2 rounded-full bg-surface border border-line text-ink hover:bg-slate-50 text-xs font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 text-primary" />
-                    <span>Regenerate</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowRemoveModal(true)}
-                    className="px-4 py-2 rounded-full bg-surface border border-line text-ink hover:bg-slate-50 text-xs font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0"
-                  >
-                    <UserMinus className="w-3.5 h-3.5 text-primary" />
-                    <span>Remove partner</span>
-                  </button>
-                </>
-              )}
-            </div>
-          </section>
-        )}
       </div>
-
-      {/* Regenerate Couple Invite Code Confirmation Modal */}
-      {showRegenModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface rounded-[1.5rem] p-6 max-w-md w-full shadow-2xl border border-line space-y-4 animate-in fade-in zoom-in-95">
-            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
-              <RefreshCw className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-xl font-semibold text-ink">Regenerate your invite code?</h3>
-              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                If your current code (<strong className="font-mono text-rose-600">{data.couple.inviteCode}</strong>) was exposed or shared by mistake, this permanently removes it and issues a new one.
-              </p>
-            </div>
-
-            <div className="flex gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowRegenModal(false)}
-                className="flex-1 py-2.5 rounded-full border border-line text-ink text-xs font-semibold hover:bg-slate-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmRegenerate}
-                disabled={isRegenerating}
-                className="flex-1 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold shadow-cta transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-              >
-                {isRegenerating ? 'Regenerating…' : 'Delete & regenerate'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Remove partner confirmation */}
-      {showRemoveModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface rounded-[1.5rem] p-6 max-w-md w-full shadow-2xl border border-line space-y-4 animate-in fade-in zoom-in-95">
-            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
-              <UserMinus className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-xl font-semibold text-ink">Remove {partnerProfile.name} from this space?</h3>
-              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                They lose access immediately, and a fresh invite code is issued so the old one can't be used to come
-                straight back. Everything they added — memories, notes, gifts — stays here.
-              </p>
-            </div>
-
-            <div className="flex gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowRemoveModal(false)}
-                className="flex-1 py-2.5 rounded-full border border-line text-ink text-xs font-semibold hover:bg-slate-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmRemovePartner}
-                disabled={isRemoving}
-                className="flex-1 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold shadow-cta transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-              >
-                {isRemoving ? 'Removing…' : 'Remove and reissue code'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Floating love ping */}
       <div className="fixed bottom-20 sm:bottom-8 right-5 sm:right-8 z-40">
@@ -853,6 +641,6 @@ export default function DashboardPage() {
         isOpen={showHeartbeatModal}
         onClose={() => setShowHeartbeatModal(false)}
       />
-    </AppShell>
+    </>
   );
 }

@@ -81,7 +81,7 @@ test('AI date planner is fully removed: no route, no page, no SDK dependency', (
   assert.ok(!fs.existsSync(path.join(process.cwd(), 'src', 'lib', 'features', 'planner.ts')));
   const pkg = read('package.json');
   assert.ok(!pkg.includes('@anthropic-ai/sdk'));
-  const nav = read('src', 'components', 'layout', 'exploreNav.ts');
+  const nav = read('src', 'components', 'layout', 'navLinks.ts');
   assert.ok(!nav.includes('/planner'));
 });
 

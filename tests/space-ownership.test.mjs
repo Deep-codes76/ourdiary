@@ -56,8 +56,9 @@ test('the invite-code call surfaces the server error rather than swallowing it',
   assert.ok(src.includes('if (error) throw new Error(error.message)'));
 });
 
-test('the dashboard reports why a regeneration failed', () => {
-  const src = read('src', 'app', 'dashboard', 'page.tsx');
+test('the invite card reports why a regeneration failed', () => {
+  // The invite code moved from the dashboard to Settings › Our space.
+  const src = read('src', 'components', 'settings', 'CoupleInviteCard.tsx');
   // Previously a bare `catch {}` with a generic message, which is how a
   // rejected write looked identical to a successful one.
   assert.ok(src.includes("err?.message || 'Failed to regenerate code'"));
@@ -118,7 +119,7 @@ test('Migration 18: the RPCs are not executable by anonymous callers', () => {
 });
 
 test('owner-only controls are hidden from a partner in the UI', () => {
-  const src = read('src', 'app', 'dashboard', 'page.tsx');
+  const src = read('src', 'components', 'settings', 'CoupleInviteCard.tsx');
   assert.ok(src.includes('isCoupleCreator &&'));
   assert.ok(src.includes('Remove partner'));
 });

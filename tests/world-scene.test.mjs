@@ -119,13 +119,17 @@ test('only your own figure can be edited', () => {
   assert.equal((us.match(/<AvatarEditor/g) || []).length, 1, "the partner's figure is shown, not edited");
 });
 
-test('the bottom bar is Today, Us, Memories, Play, and nothing went missing', () => {
+test('the bottom bar is Today, Chat, Memories, Play, and nothing went missing', () => {
+  // Us moved into Settings › Our space; Chat, opened every day, took its place.
   const nav = read('src', 'components', 'layout', 'MobileNav.tsx');
   const main = nav.slice(nav.indexOf('const mainMobileItems'), nav.indexOf('];', nav.indexOf('const mainMobileItems')));
-  assert.deepEqual([...main.matchAll(/name: '([^']+)'/g)].map((m) => m[1]), ['Today', 'Us', 'Memories', 'Play']);
+  assert.ok(main.includes('TODAY_LINK'));
+  assert.deepEqual([...main.matchAll(/name: '([^']+)'/g)].map((m) => m[1]), ['Chat', 'Memories', 'Play']);
   // What used to be on the bar is still one tap into More.
-  assert.ok(nav.includes("href: '/journey'"));
-  assert.ok(nav.includes("href: '/calendar'"));
+  const links = read('src', 'components', 'layout', 'navLinks.ts');
+  assert.ok(links.includes("href: '/journey'"));
+  assert.ok(links.includes("href: '/calendar'"));
+  assert.ok(read('src', 'app', 'settings', 'page.tsx').includes('href="/us"'));
 });
 
 test('the world is wired into Today', () => {

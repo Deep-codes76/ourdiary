@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CheckCheck, Clock, Loader2, MessagesSquare, Send, Smile, Trash2 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { usePresence } from '@/components/providers/PresenceProvider';
@@ -317,7 +316,7 @@ export default function ChatPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -596,6 +595,6 @@ export default function ChatPage() {
           </p>
         </div>
       </div>
-    </AppShell>
+    </>
   );
 }

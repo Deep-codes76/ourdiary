@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Disc3, Loader2, Music4, Pause, Pencil, Play, RefreshCw, Trash2, Upload, X } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useCoupleSongs } from '@/hooks/useCoupleSongs';
 import { ACCEPTED_AUDIO_EXTENSIONS, formatDuration, parseSongMetaFromFilename } from '@/lib/features/music';
 
@@ -64,7 +63,7 @@ export default function MusicPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-3xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Our song</p>
@@ -308,6 +307,6 @@ export default function MusicPage() {
           </section>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

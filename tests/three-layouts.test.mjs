@@ -7,13 +7,6 @@ import {
   frontIndexForRotation,
   rotationForIndex,
 } from '../src/lib/features/ring-layout.ts';
-import {
-  trackControlPoints,
-  stationPointIndices,
-  wrapProgress,
-  controlPointParam,
-  MIN_TRACK_POINTS,
-} from '../src/lib/features/track-layout.ts';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} !~ ${b}`);
 
@@ -51,32 +44,4 @@ test('frontIndexForRotation / rotationForIndex round-trip', () => {
   assert.equal(frontIndexForRotation(-ringStep(5), 5), 1);
   assert.equal(frontIndexForRotation(ringStep(5), 5), 4);
   assert.equal(frontIndexForRotation(0, 0), -1);
-});
-
-test('trackControlPoints returns a closed loop with at least MIN_TRACK_POINTS', () => {
-  assert.equal(trackControlPoints(2).length, MIN_TRACK_POINTS);
-  const pts = trackControlPoints(9);
-  assert.equal(pts.length, 9);
-  for (const p of pts) {
-    assert.equal(p.length, 3);
-    assert.ok(p.every(Number.isFinite));
-    assert.ok(Math.abs(p[0]) <= 7 * 1.15 + 1e-6);
-    assert.ok(Math.abs(p[2]) <= 4.2 * 1.15 + 1e-6);
-  }
-  const keys = new Set(pts.map((p) => p.join(',')));
-  assert.equal(keys.size, pts.length);
-});
-
-test('stationPointIndices spreads stations over the loop', () => {
-  assert.deepEqual(stationPointIndices(9), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(stationPointIndices(3), [0, 2, 4]);
-  assert.deepEqual(stationPointIndices(0), []);
-});
-
-test('wrapProgress and controlPointParam stay in [0,1)', () => {
-  close(wrapProgress(1.25), 0.25);
-  close(wrapProgress(-0.25), 0.75);
-  assert.equal(controlPointParam(0, 6), 0);
-  close(controlPointParam(3, 6), 0.5);
-  assert.equal(controlPointParam(6, 6), 0);
 });

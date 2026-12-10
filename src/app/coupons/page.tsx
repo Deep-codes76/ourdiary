@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import {
   Sparkles,
@@ -61,7 +60,7 @@ export default function CouponsPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-300">
         {/* Header Banner */}
         <div className="rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-hero">
@@ -281,6 +280,6 @@ export default function CouponsPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

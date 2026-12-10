@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Printer, Heart } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { formatDate } from '@/lib/date-utils';
@@ -148,7 +147,7 @@ export default function MemoryBookPage() {
 
       {/* On screen: the app with a live preview. Hidden entirely when printing. */}
       <div className="print:hidden">
-        <AppShell>
+        <>
           <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-300">
             <header className="rounded-[1.5rem] bg-hero px-6 py-8 sm:px-10 flex flex-wrap items-end justify-between gap-5">
               <div>
@@ -205,7 +204,7 @@ export default function MemoryBookPage() {
               </div>
             )}
           </div>
-        </AppShell>
+        </>
       </div>
 
       {/* Print only: just the pages, no app chrome. */}

@@ -16,7 +16,6 @@ import {
   CalendarHeart,
   Smile,
 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { getNow } from '@/lib/date-utils';
 import { useCoupleActivity } from '@/components/widgets/CoupleStreakChip';
@@ -280,7 +279,7 @@ export default function YearReviewPage() {
       };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-300">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -381,6 +380,6 @@ export default function YearReviewPage() {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

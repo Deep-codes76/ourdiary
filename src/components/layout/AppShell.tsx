@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   //
   // Two reasons it cannot live on the wrapper div alone. The body sits outside
   // this component, so overscroll would show the old canvas colour; and the 3D
-  // journey watches documentElement for data-theme (see three/capabilities.ts)
+  // globe and photo ring watch documentElement for data-theme (see three/capabilities.ts)
   // and would not repaint until a reload.
   //
   // The localStorage copy is read by the inline script in layout.tsx before

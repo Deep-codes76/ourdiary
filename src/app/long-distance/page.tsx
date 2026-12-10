@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { CalendarClock, Globe2, Loader2, MapPin, Moon, Sun, Trash2 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 import { SecureImage } from '@/components/ui/SecureImage';
 import { useDiary } from '@/store/DiaryContext';
 import { useLongDistance } from '@/hooks/useLongDistance';
@@ -326,7 +325,7 @@ export default function LongDistancePage() {
   const watchLive = watchParts?.past && watchParts.totalMs > -3 * 3600 * 1000;
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-8">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Long-distance mode</p>
@@ -522,6 +521,6 @@ export default function LongDistancePage() {
           </form>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import {
   Playfair_Display,
   DM_Sans,
@@ -13,6 +14,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers/Providers';
+import { AppFrame } from '@/components/layout/AppFrame';
 
 // Both palettes ship their own pair of faces. Each is exposed under its own CSS
 // variable; globals.css points --font-display-face / --font-body at the chosen pair.
@@ -200,7 +202,14 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-canvas text-ink font-sans">
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* AppFrame reads the path to decide whether to draw the sidebar. On a
+              page whose address is only known at request time (a memory's id),
+              that read waits, so it needs a boundary to prerender around. */}
+          <Suspense fallback={<div className="min-h-screen bg-canvas" aria-busy="true" />}>
+            <AppFrame>{children}</AppFrame>
+          </Suspense>
+        </Providers>
       </body>
     </html>
   );

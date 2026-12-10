@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { AppShell } from '@/components/layout/AppShell';
 import { useDiary } from '@/store/DiaryContext';
 import { toLocalDayKey, formatDate } from '@/lib/date-utils';
 import { CalendarEvent, EventCategory } from '@/types';
@@ -17,7 +16,27 @@ import {
   X,
   Calendar as CalIcon,
   BookOpen,
+  Droplet,
 } from 'lucide-react';
+import { useLocalState } from '@/lib/local-store';
+import { newId } from '@/hooks/useNow';
+import {
+  averageCycleLength,
+  averagePeriodLength,
+  cycleStatus,
+  defaultPerson,
+  entriesFor,
+  logPeriodEnd,
+  logPeriodStart,
+  openPeriod,
+  periodCovering,
+  periodDays,
+  predictedDays,
+  removePeriod,
+  daysBetween,
+  type PeriodEntry,
+  type PersonSlot,
+} from '@/lib/features/cycle';
 
 const CATEGORY_COLORS: Record<EventCategory, { bg: string; text: string; border: string }> = {
   Anniversary: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
@@ -43,6 +62,30 @@ export default function CalendarPage() {
     setSelectedDateStr(dateFormatted);
     setTodayStr(dateFormatted);
   }, []);
+
+  // Period tracking. One shared list: both partners see it, and either can
+  // log for either person (see src/lib/features/cycle.ts).
+  const [periods, setPeriods] = useLocalState<PeriodEntry[]>(`cycle:${data.couple.id}`, []);
+  const me: PersonSlot = data.activeProfileId === 'user_2' ? 'user_2' : 'user_1';
+  const [chosenPerson, setChosenPerson] = useState<PersonSlot | null>(null);
+  const person = chosenPerson ?? defaultPerson(periods, me);
+  const nameOf = (slot: PersonSlot) => (slot === 'user_1' ? data.couple.user1.name : data.couple.user2.name);
+  const personName = nameOf(person);
+  const loggedPeriodDays = useMemo(() => periodDays(periods, person), [periods, person]);
+  const expectedPeriodDays = useMemo(() => predictedDays(periods, person, todayStr), [periods, person, todayStr]);
+  const status = useMemo(() => cycleStatus(periods, person, todayStr), [periods, person, todayStr]);
+  const history = useMemo(() => [...entriesFor(periods, person)].reverse().slice(0, 6), [periods, person]);
+  const cycleLength = averageCycleLength(periods, person);
+  const periodLength = averagePeriodLength(periods, person);
+
+  const handlePeriodStart = (day: string) =>
+    setPeriods((prev) => logPeriodStart(prev, { id: newId('period'), person, start: day, loggedBy: me }));
+  const handlePeriodEnd = (day: string) => setPeriods((prev) => logPeriodEnd(prev, person, day));
+  const handleRemovePeriod = (id: string) => setPeriods((prev) => removePeriod(prev, id));
+
+  const selectedPeriod = periodCovering(periods, person, selectedDateStr);
+  const selectedOpen = openPeriod(periods, person, selectedDateStr);
+  const todayOpen = openPeriod(periods, person, todayStr);
 
   // Event modal states
   const [showEventModal, setShowEventModal] = useState(false);
@@ -184,7 +227,7 @@ export default function CalendarPage() {
   const monthName = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6 animate-in fade-in duration-300">
         {/* Header & Month Navigation */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-line shadow-xs">
@@ -280,9 +323,16 @@ export default function CalendarPage() {
                         {day.dayNumber}
                       </span>
 
-                      {memoriesOnDay.length > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" title="Memory here"></span>
-                      )}
+                      <span className="flex items-center gap-0.5">
+                        {loggedPeriodDays.has(day.dateStr) ? (
+                          <Droplet className="w-3 h-3 text-rose-500 fill-rose-500" aria-label={`${personName}’s period`} />
+                        ) : expectedPeriodDays.has(day.dateStr) ? (
+                          <Droplet className="w-3 h-3 text-rose-300" aria-label={`${personName}’s period expected`} />
+                        ) : null}
+                        {memoriesOnDay.length > 0 && (
+                          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" title="Memory here"></span>
+                        )}
+                      </span>
                     </div>
 
                     {/* Mini event tags */}
@@ -423,6 +473,41 @@ export default function CalendarPage() {
                   <p className="text-xs text-slate-400 italic">No upcoming events planned on this date.</p>
                 )}
               </div>
+
+              {/* Period on this date */}
+              <div className="space-y-3 pt-2">
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <Droplet className="w-3.5 h-3.5 text-rose-500" />
+                  {personName}’s period
+                </h4>
+                <p className="text-xs text-slate-600">
+                  {selectedPeriod
+                    ? `Day ${daysBetween(selectedPeriod.start, selectedDateStr) + 1} of ${personName}’s period.`
+                    : expectedPeriodDays.has(selectedDateStr)
+                    ? `${personName}’s period may come around now.`
+                    : 'Nothing logged on this day.'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {!selectedPeriod && (
+                    <button
+                      type="button"
+                      onClick={() => handlePeriodStart(selectedDateStr)}
+                      className="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-semibold"
+                    >
+                      Started this day
+                    </button>
+                  )}
+                  {selectedOpen && (
+                    <button
+                      type="button"
+                      onClick={() => handlePeriodEnd(selectedDateStr)}
+                      className="px-3 py-1.5 rounded-full bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold"
+                    >
+                      Ended this day
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <button
@@ -434,6 +519,143 @@ export default function CalendarPage() {
             </button>
           </div>
         </div>
+
+        {/* Period tracking */}
+        <section
+          aria-labelledby="period-heading"
+          className="rounded-3xl bg-white border border-line p-6 sm:p-8 shadow-sm space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-2xl bg-rose-100 text-rose-600">
+                <Droplet className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 id="period-heading" className="text-lg font-extrabold text-slate-900">Period tracking</h2>
+                <p className="text-xs text-slate-500">Both of you can see this, and either of you can log it.</p>
+              </div>
+            </div>
+
+            <div role="radiogroup" aria-label="Whose cycle" className="inline-flex p-1 rounded-full bg-slate-100 border border-line self-start">
+              {(['user_1', 'user_2'] as const).map((slot) => (
+                <button
+                  key={slot}
+                  type="button"
+                  role="radio"
+                  aria-checked={person === slot}
+                  onClick={() => setChosenPerson(slot)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                    person === slot ? 'bg-primary text-on-primary shadow-cta' : 'text-slate-600 hover:text-ink'
+                  }`}
+                >
+                  {nameOf(slot)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-rose-50/70 border border-rose-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">Today</p>
+              {status.kind === 'none' && (
+                <>
+                  <p className="font-display text-2xl font-semibold text-ink mt-1">Nothing logged yet</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Log the first day of {personName}’s next period and predictions start from there.
+                  </p>
+                </>
+              )}
+              {status.kind === 'period' && (
+                <>
+                  <p className="font-display text-4xl font-semibold text-ink mt-1">Day {status.day}</p>
+                  <p className="text-xs text-slate-600 mt-1">of {personName}’s period</p>
+                </>
+              )}
+              {status.kind === 'upcoming' && (
+                <>
+                  <p className="font-display text-4xl font-semibold text-ink mt-1">
+                    {status.inDays === 0 ? 'Today' : `${status.inDays} ${status.inDays === 1 ? 'day' : 'days'}`}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    {status.inDays === 0
+                      ? `${personName}’s period is expected today`
+                      : `until ${personName}’s next period · ${formatDate(status.date)}`}
+                  </p>
+                </>
+              )}
+              {status.kind === 'late' && (
+                <>
+                  <p className="font-display text-4xl font-semibold text-ink mt-1">
+                    {status.byDays} {status.byDays === 1 ? 'day' : 'days'} late
+                  </p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    {personName}’s period was expected {formatDate(status.date)}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Log it</p>
+                <p className="text-xs text-slate-600 mt-1">
+                  For another day, pick it on the calendar above.
+                </p>
+              </div>
+              {todayOpen ? (
+                <button
+                  type="button"
+                  onClick={() => handlePeriodEnd(todayStr)}
+                  className="w-full py-2.5 rounded-full bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold"
+                >
+                  Period ended today
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handlePeriodStart(todayStr)}
+                  disabled={status.kind === 'period'}
+                  className="w-full py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary shadow-cta text-xs font-bold disabled:opacity-50"
+                >
+                  Period started today
+                </button>
+              )}
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Usually</p>
+              <p className="text-sm font-semibold text-ink mt-1">Every {cycleLength} days</p>
+              <p className="text-sm font-semibold text-ink">Lasts about {periodLength} days</p>
+              {history.length < 2 && (
+                <p className="text-[11px] text-slate-500 mt-2">Typical numbers for now. They become {personName}’s own as you log more.</p>
+              )}
+            </div>
+          </div>
+
+          {history.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Recent periods</h3>
+              <ul className="divide-y divide-slate-100">
+                {history.map((entry) => (
+                  <li key={entry.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-sm text-slate-700">
+                      {formatDate(entry.start)} – {entry.end ? formatDate(entry.end) : 'still going'}
+                      <span className="text-[11px] text-slate-400 ml-2">logged by {nameOf(entry.loggedBy)}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePeriod(entry.id)}
+                      aria-label={`Remove the period from ${formatDate(entry.start)}`}
+                      className="p-1.5 text-slate-400 hover:text-rose-600"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
 
         {/* Add/Edit Event Modal */}
         {showEventModal && (
@@ -543,6 +765,6 @@ export default function CalendarPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

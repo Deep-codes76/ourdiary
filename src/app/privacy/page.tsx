@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
 
 export const metadata: Metadata = {
   title: 'Privacy — OurDiary 🔒',
@@ -88,7 +87,7 @@ const PROMISES = [
 
 export default function PrivacyPage() {
   return (
-    <AppShell>
+    <>
       <div className="max-w-5xl mx-auto space-y-10 animate-in fade-in duration-300">
         {/* Hero */}
         <section className="relative overflow-hidden rounded-[1.25rem] bg-hero border border-line shadow-card">
@@ -257,7 +256,7 @@ export default function PrivacyPage() {
               </p>
 
               <Link
-                href="/settings"
+                href="/settings?tab=notifications"
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs shadow-cta transition-colors"
               >
                 <Bell className="w-3.5 h-3.5" aria-hidden="true" />
@@ -311,6 +310,6 @@ export default function PrivacyPage() {
           </p>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }
